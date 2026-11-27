@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeenKit Tab Saver</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup-body">
+  <main class="popup">
+    <div class="brand"><img src="icons/icon-48.png" width="34" height="34" alt=""><h1>KeenKit Tab Saver</h1></div>
+    <p id="summary">Loading saved tabs…</p>
+    <div class="popup-actions">
+      <button class="primary" id="save-all">Save all tabs in this window</button>
+      <button id="save-one">Save this tab</button>
+      <button id="open-library">Open saved tabs</button>
+    </div>
+    <p id="behavior"></p>
+    <p id="status" role="status"></p>
+    <button id="close-saved" hidden>Close these tabs</button>
+  </main>
+</body>
+</html>

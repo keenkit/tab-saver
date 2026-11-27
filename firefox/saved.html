@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved tabs · KeenKit Tab Saver</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="saved.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-content">
+      <a class="brand" href="#library"><img src="icons/icon-48.png" width="36" height="36" alt="">KeenKit Tab Saver</a>
+      <nav aria-label="Tab Saver">
+        <a href="#library">Saved tabs</a>
+        <a href="#backups">Restore from backup</a>
+        <a href="#settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap workspace">
+    <div class="feedback">
+      <p id="status" role="status"></p>
+      <button id="undo" hidden>Undo delete</button>
+    </div>
+    <p id="metadata-warning" role="status" hidden>Some settings or undo data could not be read. You can still export your saved tabs. The original data will be preserved when you make a change.</p>
+
+    <section id="recovery-view" aria-labelledby="recovery-heading" hidden>
+      <h1 id="recovery-heading">Recover your library</h1>
+      <p id="recovery-message"></p>
+      <p>Download the stored data as plaintext, restore a readable backup, or import a valid KeenKit JSON backup.</p>
+      <div class="actions">
+        <button id="raw-current">Download raw stored data</button>
+        <button id="recovery-import" class="primary">Import JSON for recovery</button>
+      </div>
+    </section>
+    <section id="library-view" aria-labelledby="library-heading" hidden>
+      <div class="page-heading">
+        <div><h1 id="library-heading">Saved tabs</h1><p id="summary">Loading your library…</p></div>
+        <button id="transfer" class="primary">Import or export</button>
+      </div>
+      <label class="search">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <span class="sr-only">Search titles and URLs</span>
+        <input id="search" type="search" placeholder="Search titles and URLs" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="matches" hidden></p>
+      <div id="groups" class="stack"></div>
+      <div id="pagination" class="actions" hidden>
+        <button id="previous-page">Previous page</button><p id="page-number" role="status"></p><button id="next-page">Next page</button>
+      </div>
+    </section>
+
+    <section id="backups-view" aria-labelledby="backups-heading" hidden>
+      <div class="page-heading">
+        <div><h1 id="backups-heading">Restore from backup</h1><p>These backups stay in this browser profile and rotate as you make changes. Export JSON to keep a separate copy.</p></div>
+      </div>
+      <p>Imported checkpoints may rotate as your library grows. Keep the source JSON to retain its history.</p>
+      <p id="backups-warning" hidden></p>
+      <div class="actions">
+        <button id="raw-backups" hidden>Download raw stored data</button>
+        <button id="raw-preserved" hidden>Download preserved raw data</button>
+      </div>
+      <div id="backups" class="stack"></div>
+    </section>
+
+    <section id="settings-view" aria-labelledby="settings-heading" hidden>
+      <div class="page-heading"><div><h1 id="settings-heading">Settings</h1><p>Choose what happens when you save tabs.</p></div></div>
+      <div class="card settings">
+        <label><span><strong>Include pinned tabs</strong><small>Include pinned tabs when saving. Closing saved tabs is a separate action.</small></span><input type="checkbox" data-setting="includePinned"></label>
+        <label><span><strong>Allow local file tabs</strong><small id="file-help">Local file tabs stay open. Open saved files individually.</small></span><input type="checkbox" data-setting="allowFiles"></label>
+        <div class="setting-row"><span><strong>Save all tabs shortcut</strong><small>Manage the shortcut in your browser’s extension settings.</small></span><kbd id="shortcut">—</kbd></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="transfer-dialog" aria-labelledby="transfer-heading">
+    <form method="dialog" class="dialog-heading">
+      <h2 id="transfer-heading">Import or export</h2><button value="close">Close</button>
+    </form>
+    <section id="export-section" aria-labelledby="export-heading">
+      <h3 id="export-heading">Export</h3>
+      <p>Exports are plaintext. Anyone with the file can read the URLs and titles. JSON also includes your settings and backup history.</p>
+      <div class="actions"><button id="export-json">Export JSON</button><button id="export-text">Export text</button></div>
+    </section>
+    <section aria-labelledby="import-heading">
+      <h3 id="import-heading">Import</h3>
+      <p>A JSON backup replaces the saved tabs and groups. Your settings stay as they are. <span id="text-import-help">Text import adds groups, including duplicates when you choose to include them.</span></p>
+      <p>Imported checkpoints are subject to storage limits and may rotate as your library grows. Keep the source JSON to retain its history.</p>
+      <label for="import-file">Choose a backup file</label>
+      <input id="import-file" type="file" accept=".json,.txt,application/json,text/plain">
+      <button id="import-file-button" class="primary">Import file</button>
+      <div id="text-controls">
+      <label for="include-repeats"><input type="checkbox" id="include-repeats"> Include exact repeat groups</label>
+      <label for="import-text">Or paste tab text</label>
+      <textarea id="import-text" rows="3" placeholder="https://example.com/ | Page title"></textarea>
+      <button id="import-text-button" class="primary">Import text</button>
+      </div>
+      <p id="transfer-status" role="status"></p>
+    </section>
+  </dialog>
+
+  <dialog id="file-dialog" aria-labelledby="file-heading">
+    <form method="dialog">
+      <h2 id="file-heading">Open local file</h2>
+      <label for="local-file-url">Copy this URL into your browser’s address bar.</label>
+      <input id="local-file-url" type="text" readonly>
+      <button>Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="rename-dialog" aria-labelledby="rename-heading">
+    <form id="rename-form">
+      <h2 id="rename-heading">Rename group</h2>
+      <label for="group-name">Group name</label>
+      <input id="group-name" type="text" maxlength="240" placeholder="Use save date and time">
+      <p id="rename-status" role="status"></p>
+      <div class="actions"><button id="cancel-rename" type="button">Cancel</button><button class="primary">Save name</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

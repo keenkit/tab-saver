@@ -1,0 +1,17 @@
+{
+  "name": "keenkit-tab-saver",
+  "version": "0.1.2",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.js\"",
+    "pack": "python3 scripts/pack.py extension",
+    "build:firefox": "node scripts/build-firefox.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
